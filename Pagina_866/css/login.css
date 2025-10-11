@@ -1,0 +1,44 @@
+:root{
+  --bg:#0f172a; --card:#111827; --muted:#94a3b8; --text:#e5e7eb;
+  --accent:#22d3ee; --accent2:#34d399; --danger:#ef4444;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial;
+  background:linear-gradient(120deg,#0f172a,#0b1324); color:var(--text);
+  display:flex; align-items:center; justify-content:center;
+}
+
+.wrap{width:100%; max-width:420px; padding:24px}
+.card{
+  background:rgba(17,24,39,.7); backdrop-filter: blur(8px);
+  border:1px solid rgba(255,255,255,.06); border-radius:18px;
+  padding:24px; box-shadow:0 10px 30px rgba(0,0,0,.35)
+}
+h1{margin:0 0 6px; font-size:26px}
+.muted{color:var(--muted); margin:0 0 18px; font-size:14px}
+
+.field{display:flex; flex-direction:column; gap:6px; margin-bottom:14px}
+label{font-size:12px; color:var(--muted)}
+input{
+  background:#0b1020; border:1px solid rgba(255,255,255,.08);
+  padding:11px 12px; border-radius:12px; color:var(--text); width:100%;
+}
+.pwd{display:flex; gap:8px}
+.pwd input{flex:1}
+.pwd button{
+  min-width:44px; border-radius:12px; border:1px solid rgba(255,255,255,.12);
+  background:transparent; color:var(--text); cursor:pointer;
+}
+
+.row{display:flex; gap:10px; margin-top:8px}
+.btn{
+  display:inline-flex; align-items:center; gap:8px; cursor:pointer; border:0;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#0b1020; padding:10px 14px; border-radius:12px; font-weight:700;
+}
+.btn.ghost{background:transparent; border:1px solid rgba(255,255,255,.12); color:var(--text)}
+.msg{min-height:20px; font-size:13px; margin-top:10px}
+.msg.err{color:#fecaca}
+.msg.ok{color:#bbf7d0}
