@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login – Resolución 866</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/login.css" />
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <h1>Iniciar sesión</h1>
+      <p class="muted">Use el usuario de pruebas para acceder al sistema.</p>
+
+      <form id="frmLogin" autocomplete="off">
+        <div class="field">
+          <label for="user">Usuario</label>
+          <!-- precargado para pruebas -->
+          <input id="user" type="text" value="medico.demo@ips.local" />
+        </div>
+
+        <div class="field">
+          <label for="pass">Contraseña</label>
+          <!-- precargado para pruebas -->
+          <div class="pwd">
+            <input id="pass" type="password" value="123456" />
+            <button type="button" id="togglePwd" aria-label="Mostrar u ocultar contraseña">👁️</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="btn" type="submit">Entrar</button>
+          <button class="btn ghost" type="button" id="btnLlenar">Rellenar demo</button>
+        </div>
+
+        <p id="msg" class="msg" role="alert" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <script src="../js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Menú Principal – Resolución 866</title>
+
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="../css/menu-principal.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="title"></div>
+     <button class="logout" onclick="window.location.href='./login.html'">Cerrar sesión</button>
+   </header>
+
+  <main class="wrap">
+    <div class="card">
+      <h1>Bienvenido</h1>
+      <p class="muted">Seleccione un módulo para continuar</p>
+
+      <div class="grid">
+        <!-- Módulo Pacientes -->
+        <a class="tile" href="./pacientes.html">
+          <h3>Pacientes</h3>
+          <p class="muted">Consultar y registrar historias clínicas.</p>
+        </a>
+
+        <!-- Módulo Maestros -->
+        <a class="tile" href="./maestros.html">
+          <h3>Maestros</h3>
+          <p class="muted">Acceso a catálogos y tablas base del sistema.</p>
+        </a>
+
+        <!-- Módulo Reportes -->
+        <a class="tile" href="./reportes.html">
+          <h3>Reportes</h3>
+          <p class="muted">Visualizar informes de gestión y atención.</p>
+        </a>
+
+        <!-- Módulo Configuración -->
+        <a class="tile" href="./configuracion.html">
+          <h3>Configuración</h3>
+          <p class="muted">Administrar usuarios, roles y parámetros del sistema.</p>
+        </a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
