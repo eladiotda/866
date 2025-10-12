@@ -1,0 +1,28 @@
+:root{--bg:#0f172a;--card:#111827;--muted:#94a3b8;--text:#e5e7eb;--accent:#22d3ee;--accent2:#34d399;--danger:#ef4444}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(120deg,#0f172a,#0b1324);color:var(--text)}
+.wrap{max-width:1100px;margin:0 auto;padding:34px}
+.card{background:rgba(17,24,39,.7);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+h1{margin:0 0 6px;font-size:26px}
+.muted{color:var(--muted)}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;min-width:160px}
+input,select{background:#0b1020;border:1px solid rgba(255,255,255,.08);padding:10px 12px;border-radius:12px;color:var(--text)}
+label{font-size:12px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b1020;padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:700;border:0;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.12);color:var(--text)}
+.btn.warn{background:linear-gradient(135deg,#fca5a5,#ef4444);color:#140b0b}
+table{width:100%;border-collapse:collapse;margin-top:18px}
+th,td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left}
+th{color:#a5b4fc}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.15)}
+.tag.ok{border-color:#34d399;color:#bbf7d0}
+.tag.off{border-color:#ef4444;color:#fecaca}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.actions{display:flex;gap:8px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.sep{height:1px;background:rgba(255,255,255,.06);margin:16px 0}
+.cell-input{width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#0b1020;border-bottom:1px solid rgba(255,255,255,.06)}
