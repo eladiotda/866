@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sexo biológico – CRUD</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/sexo-biologico.css" />
+</head>
+<body>
+<header class="topbar">
+    <button class="btn" onclick="window.location.href='./menu-principal.html'">← Volver Menu Pricipal</button>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div class="header">
+      <div>
+        <h1>Sexo biológico</h1>
+        <div class="muted">API: <code id="baseURLLabel"></code></div>
+      </div>
+      <a class="btn" href="./maestros.html">←  Volevr a Maestros</a>
+    </div>
+
+    <div class="toolbar">
+      <div class="field">
+        <label>Base URL API</label>
+        <input id="baseURL" placeholder="http://localhost:3800" />
+      </div>
+      <div class="field">
+        <label>Id Empresa</label>
+        <input id="idEmpresa" type="number" value="1" />
+      </div>
+      <div class="field">
+        <label>Filtro estado</label>
+        <select id="soloActivos">
+          <option value="">Todos</option>
+          <option value="1">Solo activos</option>
+          <option value="0">Solo inactivos</option>
+        </select>
+      </div>
+      <div class="field" style="flex:1">
+        <label>Buscar (código/descr.)</label>
+        <input id="q" placeholder="mu, ho, 01..." />
+      </div>
+      <button class="btn" id="btnListar">Listar</button>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="row">
+      <div class="field"><label>Código (2)</label><input id="codigo" maxlength="2" /></div>
+      <div class="field" style="flex:1"><label>Descripción</label><input id="descripcion" maxlength="120" /></div>
+      <div class="field"><label>Orden</label><input id="orden" type="number" value="0" /></div>
+      <div class="field"><label>Usuario</label><input id="usuario" placeholder="eladio" /></div>
+      <button class="btn" id="btnCrear">Crear</button>
+    </div>
+
+    <table id="tbl">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Código</th>
+          <th>Descripción</th>
+          <th>Activo</th>
+          <th>Orden</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="note">
+      Edita en línea y pulsa <b>Guardar</b>. Usa <b>Desactivar</b>/<b>Reactivar</b> para el estado.
+    </div>
+  </div>
+</div>
+
+<script src="../js/sexo-biologico.js"></script>
+</body>
+</html>
