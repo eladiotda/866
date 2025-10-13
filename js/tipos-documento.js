@@ -19,6 +19,37 @@ function url(p) {
   return base + p;
 }
 
+// ---- Helper: fetch con manejo de JSON/204 y fallback opcional ----
+async function fetchJSON(input, init = {}, tryFallback = null) {
+  try {
+    const res = await fetch(input, {
+      headers: { 'Content-Type': 'application/json', ...(init.headers || {}) },
+      ...init
+    });
+
+    // 204 No Content
+    if (res.status === 204) return { ok: true };
+
+    // Intenta leer JSON; si no hay, devuelve texto
+    const ct = res.headers.get('content-type') || '';
+    const body = ct.includes('application/json') ? await res.json() : await res.text().catch(() => '');
+
+    if (!res.ok) {
+      const err = new Error((body && body.error) || `HTTP ${res.status}`);
+      err.status = res.status;
+      err.body = body;
+      throw err;
+    }
+    return body ?? {};
+  } catch (err) {
+    // Si hay fallback definido (p.ej. CORS bloquea PATCH/DELETE), inténtalo
+    if (typeof tryFallback === 'function') {
+      return tryFallback(err);
+    }
+    throw err;
+  }
+}
+
 function rowHTML(r) {
   const active = r.Activo === 1 || r.Activo === true;
   return `
@@ -39,28 +70,26 @@ function rowHTML(r) {
 async function listar() {
   try {
     const idEmpresa = Number(idEmpresaInput.value);
-    const filtro = qs('#soloActivos').value; // puede ser '', '1' o '0'
-    const param = filtro !== '' ? `&soloActivos=${filtro}` : '';
-    const res = await fetch(url(`/api/tipos-documento?idEmpresa=${idEmpresa}${param}`));
-    const json = await res.json();
+    const filtro = qs('#soloActivos')?.value ?? ''; // '', '1' o '0'
+    const param = filtro !== '' ? `&soloActivos=${encodeURIComponent(filtro)}` : '';
+    const res = await fetchJSON(url(`/api/tipos-documento?idEmpresa=${idEmpresa}${param}`), { method: 'GET' });
 
-    state.data = json.data || [];
+    // Soporta {data:[...]} o arreglo plano
+    state.data = Array.isArray(res) ? res : (res.data || []);
     const tbody = qs('#tbl tbody');
-    tbody.innerHTML = state.data.map(rowHTML).join('');
+    if (tbody) tbody.innerHTML = state.data.map(rowHTML).join('');
   } catch (err) {
     console.error('Error al listar:', err);
     alert('No se pudo cargar la lista de documentos');
   }
 }
 
-
 // ====== Listar solo activos (endpoint dedicado) ======
 async function listarActivos() {
   try {
     const idEmpresa = Number(idEmpresaInput.value);
-    const res = await fetch(url(`/api/tipos-documento/activos?idEmpresa=${idEmpresa}`));
-    const json = await res.json();
-    state.data = json.data || [];
+    const res = await fetchJSON(url(`/api/tipos-documento/activos?idEmpresa=${idEmpresa}`), { method: 'GET' });
+    state.data = Array.isArray(res) ? res : (res.data || []);
     qs('#tbl tbody').innerHTML = state.data.map(rowHTML).join('');
   } catch (err) {
     alert('Error al listar activos');
@@ -78,15 +107,15 @@ async function crear() {
       orden: Number(qs('#orden').value || 0),
       usuario: qs('#usuario').value.trim() || null
     };
-    const res = await fetch(url('/api/tipos-documento'), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    const res = await fetchJSON(url('/api/tipos-documento'), {
+      method: 'POST',
+      body: JSON.stringify(body)
     });
-    const json = await res.json();
-    if (!res.ok) { alert(json.error || 'Error al crear'); return; }
+    if (res?.ok === false) { alert(res.error || 'Error al crear'); return; }
     await listar();
     ['codigo', 'descripcion', 'orden'].forEach(id => qs('#' + id).value = id === 'orden' ? 0 : '');
   } catch (err) {
-    alert('Error al crear');
+    alert(err.body?.error || 'Error al crear');
     console.error(err);
   }
 }
@@ -102,46 +131,82 @@ async function guardar(id) {
       orden: Number(qs('[data-field="Orden"]', tr).value || 0),
       usuario: qs('#usuario').value.trim() || null
     };
-    const res = await fetch(url(`/api/tipos-documento/${id}`), {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    const res = await fetchJSON(url(`/api/tipos-documento/${id}`), {
+      method: 'PUT',
+      body: JSON.stringify(payload)
     });
-    const json = await res.json();
-    if (!res.ok) { alert(json.error || 'Error al actualizar'); return; }
+    if (res?.ok === false) { alert(res.error || 'Error al actualizar'); return; }
     await listar();
   } catch (err) {
-    alert('Error al actualizar');
+    alert(err.body?.error || 'Error al actualizar');
     console.error(err);
   }
 }
 
-// ====== Desactivar (DELETE) ======
+// ====== Desactivar (DELETE con fallbacks CORS) ======
 async function desactivar(id) {
+  const idEmpresa = Number(idEmpresaInput.value);
+  const usuario = qs('#usuario').value.trim() || null;
+
   try {
-    const payload = { idEmpresa: Number(idEmpresaInput.value), usuario: qs('#usuario').value.trim() || null };
-    const res = await fetch(url(`/api/tipos-documento/${id}`), {
-      method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-    });
-    const json = await res.json();
-    if (!res.ok) { alert(json.error || 'No se pudo desactivar'); return; }
+    // 1) Intento DELETE con body (servidores que lo aceptan)
+    await fetchJSON(
+      url(`/api/tipos-documento/${id}`),
+      { method: 'DELETE', body: JSON.stringify({ idEmpresa, usuario }) },
+      // 2) Fallback si CORS/405/415: POST /:id/desactivar
+      async () => {
+        // 2.a) POST dedicado
+        try {
+          return await fetchJSON(url(`/api/tipos-documento/${id}/desactivar`), {
+            method: 'POST',
+            body: JSON.stringify({ idEmpresa, usuario })
+          });
+        } catch (e2) {
+          // 2.b) Último intento: DELETE sin body con querystring
+          return await fetchJSON(url(`/api/tipos-documento/${id}?idEmpresa=${idEmpresa}&usuario=${encodeURIComponent(usuario || '')}`), {
+            method: 'DELETE'
+          });
+        }
+      }
+    );
     await listar();
   } catch (err) {
-    alert('Error al desactivar');
+    alert(err.body?.error || 'Error al desactivar');
     console.error(err);
   }
 }
 
-// ====== Reactivar (PATCH) ======
+// ====== Reactivar (PATCH con fallbacks CORS) ======
 async function reactivar(id) {
+  const idEmpresa = Number(idEmpresaInput.value);
+  const usuario = qs('#usuario').value.trim() || null;
+
   try {
-    const payload = { idEmpresa: Number(idEmpresaInput.value), usuario: qs('#usuario').value.trim() || null };
-    const res = await fetch(url(`/api/tipos-documento/${id}/reactivar`), {
-      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-    });
-    const json = await res.json();
-    if (!res.ok) { alert(json.error || 'No se pudo reactivar'); return; }
+    // 1) Intento PATCH (ideal)
+    await fetchJSON(
+      url(`/api/tipos-documento/${id}/reactivar`),
+      { method: 'PATCH', body: JSON.stringify({ idEmpresa, usuario }) },
+      // 2) Fallback si CORS/405: POST /:id/reactivar
+      async () => {
+        // 2.a) POST dedicado
+        try {
+          return await fetchJSON(url(`/api/tipos-documento/${id}/reactivar`), {
+            method: 'POST',
+            body: JSON.stringify({ idEmpresa, usuario })
+          });
+        } catch (e2) {
+          // 2.b) Último intento: X-HTTP-Method-Override (servidores que lo soportan)
+          return await fetchJSON(url(`/api/tipos-documento/${id}/reactivar`), {
+            method: 'POST',
+            headers: { 'X-HTTP-Method-Override': 'PATCH' },
+            body: JSON.stringify({ idEmpresa, usuario })
+          });
+        }
+      }
+    );
     await listar();
   } catch (err) {
-    alert('Error al reactivar');
+    alert(err.body?.error || 'Error al reactivar');
     console.error(err);
   }
 }
@@ -150,7 +215,6 @@ async function reactivar(id) {
 qs('#btnListar')?.addEventListener('click', listar);
 qs('#btnCrear')?.addEventListener('click', crear);
 
-// Solo agregar si existe en el DOM
 const btnActivosEl = qs('#btnActivos');
 if (btnActivosEl) btnActivosEl.addEventListener('click', listarActivos);
 
@@ -166,4 +230,3 @@ qs('#tbl')?.addEventListener('click', (e) => {
 
 // Auto-cargar
 listar();
-
